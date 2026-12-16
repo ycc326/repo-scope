@@ -11,5 +11,6 @@ htmlcov/
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+.verify-*/
 report.json
 report.md

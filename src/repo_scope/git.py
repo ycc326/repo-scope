@@ -45,7 +45,8 @@ class Commit:
 
     @property
     def local_date(self) -> str:
-        return datetime.fromtimestamp(self.authored_at, timezone.utc).astimezone().date().isoformat()
+        local_time = datetime.fromtimestamp(self.authored_at, timezone.utc).astimezone()
+        return local_time.date().isoformat()
 
 
 def _decode(value: bytes) -> str:
@@ -188,7 +189,9 @@ def _parse_stream(stream: BinaryIO) -> Iterator[Commit]:
                 break
             if not row or row == b"\n":
                 continue
-            parts = row.split(b"\t", 2)
+            # The commit format leaves one newline before its first numstat row.
+            # Remove format whitespace only before the counters, never from paths.
+            parts = row.lstrip(b"\n").split(b"\t", 2)
             if len(parts) != 3:
                 raise GitError("无法解析 Git numstat 记录")
             added, deleted, location = parts

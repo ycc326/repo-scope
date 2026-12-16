@@ -16,18 +16,19 @@ class NumstatParserTests(unittest.TestCase):
     def test_multiple_commits_rows_rename_binary_and_empty_commit(self) -> None:
         data = (
             b"\x1eaaa\0Alice\0a@example.com\0" b"1700000000\0"
-            b"\n2\t1\tspace name.py\0"
-            b"-\t-\timage.bin\0"
-            b"3\t2\t\0old name.md\0new name.md\0"
+            b"\n-\t-\timage.bin\0"
+            b"2\t1\tspace name.py\0"
+            b"0\t0\t\0old name.md\0new name.md\0"
             b"\x1ebbb\0Bob\0b@example.com\0" b"1700000001\0"
         )
         commits = list(parse_numstat(data))
         self.assertEqual([commit.oid for commit in commits], ["aaa", "bbb"])
         self.assertEqual(len(commits[0].files), 3)
-        self.assertEqual(commits[0].files[0].path, "space name.py")
-        self.assertTrue(commits[0].files[1].is_binary)
+        self.assertTrue(commits[0].files[0].is_binary)
+        self.assertEqual(commits[0].files[1].path, "space name.py")
         self.assertEqual(commits[0].files[2].old_path, "old name.md")
         self.assertEqual(commits[0].files[2].path, "new name.md")
+        self.assertEqual(commits[0].files[2].insertions, 0)
         self.assertEqual(commits[1].files, ())
 
     def test_malformed_metadata_has_friendly_error(self) -> None:

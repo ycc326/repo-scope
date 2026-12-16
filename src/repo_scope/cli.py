@@ -37,7 +37,9 @@ def parser() -> argparse.ArgumentParser:
         prog="repo-scope",
         description="分析本地 Git 仓库的作者、活跃日和文件类型。",
     )
-    result.add_argument("path", nargs="?", default=".", metavar="PATH", help="仓库内路径（默认当前目录）")
+    result.add_argument(
+        "path", nargs="?", default=".", metavar="PATH", help="仓库内路径（默认当前目录）"
+    )
     result.add_argument("--format", choices=("text", "json", "markdown"), default="text", help="输出格式")
     result.add_argument("--top", type=_positive, default=10, metavar="N", help="各榜单最多显示 N 项（默认 10）")
     result.add_argument("--since", type=_since, metavar="ISO_DATE", help="仅包含此本地时间之后的提交")
